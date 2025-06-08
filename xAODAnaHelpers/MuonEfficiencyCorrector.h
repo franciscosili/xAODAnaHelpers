@@ -36,6 +36,8 @@ class MuonEfficiencyCorrector : public xAH::Algorithm
 
 public:
 
+  std::string m_custom_dir = ""; //attempt
+
   // configuration variables
   std::string   m_inContainerName = "";
 

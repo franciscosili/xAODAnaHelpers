@@ -250,7 +250,12 @@ EL::StatusCode MuonEfficiencyCorrector :: initialize ()
     ANA_CHECK( m_muTrigSF_tool.setProperty("AllowZeroSF", m_AllowZeroSF ));
   }
   ANA_CHECK(m_muTrigSF_tool.setProperty("MuonQuality", m_WorkingPointReco ));
+  if (m_custom_dir != "") ANA_CHECK(m_muTrigSF_tool.setProperty("CustomInputFolder", m_custom_dir )); //attempt by Roy
+  std::cout << "This is m_custom_dir from xAODAnaHelpers:   " << m_custom_dir << std::endl;
+
   ANA_CHECK(m_muTrigSF_tool.retrieve());
+
+
   assert(m_muTrigSF_tool.isInitialized());
 
   std::string token;
