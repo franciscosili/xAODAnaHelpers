@@ -67,6 +67,13 @@ if config.has_section('condor'   ): xAH_utils.update_clioption_defaults(xAH_cli_
 if config.has_section('lsf'      ): xAH_utils.update_clioption_defaults(xAH_cli_options.drivers_lsf      , dict(config.items('lsf'      )))
 if config.has_section('slurm'    ): xAH_utils.update_clioption_defaults(xAH_cli_options.drivers_slurm    , dict(config.items('slurm'    )))
 
+
+def filter_dsid(sample: str, dsids: list[str]) -> bool:
+  _, dsid, _, _, _, _ = sample.split('.')
+  return dsid in dsids
+
+
+
 #
 # if we want multiple custom formatters, use inheriting
 class CustomFormatter(argparse.ArgumentDefaultsHelpFormatter):
@@ -120,6 +127,7 @@ parser._optionals.title = "optional"
 
 # positional argument, require the first argument to be the input filename
 parser_requiredNamed.add_argument('--files', dest='input_filename', metavar='file', type=str, nargs='+', required=True, help='input file(s) to read. This gives all the input files for the script to use. Depending on the other options specified, these could be rucio sample names, local paths, or text files containing a list of newline separated paths/filenames.')
+parser_requiredNamed.add_argument('--dsids', dest='dsids', type=str, nargs='+', help='Select some of the DSIDs only on a file')
 parser_requiredNamed.add_argument('--config', metavar='', type=str, required=True, help='configuration for the algorithms. This tells the script which algorithms to load, configure, run, and in which order. Without it, it becomes a headless chicken.')
 
 parser.add_argument('--version', action='version', version='xAH_run.py {version}'.format(version=__version__), help='{version}'.format(version=__version__))
@@ -312,6 +320,8 @@ if __name__ == "__main__":
           for line in f:
             if line.startswith('#') : continue
             if not line.strip()     : continue
+            if args.dsids:
+              if not filter_dsid(line, args.dsids): continue
             line = line.strip()
             filelist.append(line)
         # Iterate over the filelist and add each item to the SampleHandler
