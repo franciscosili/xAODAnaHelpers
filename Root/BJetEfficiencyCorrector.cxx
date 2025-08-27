@@ -537,6 +537,7 @@ EL::StatusCode BJetEfficiencyCorrector :: executeEfficiencyCorrection(const xAOD
   //
   // run the btagging decision or get weight and quantile if running continuous
   //
+  std::vector<double> tagweights = {};
   for( const xAOD::Jet* jet_itr : *(inJets)){
 
     if(abs(jet_itr->eta()) > 2.5){
@@ -581,6 +582,7 @@ EL::StatusCode BJetEfficiencyCorrector :: executeEfficiencyCorrection(const xAOD
         ANA_MSG_ERROR(" Error retrieving b-tagger weight ");
         return EL::StatusCode::FAILURE;
       }
+      tagweights.push_back(tagWeight);
       ANA_MSG_DEBUG( "tagWeight: " << tagWeight );
 	    dec_Weight( *jet_itr)    = tagWeight;
     }
@@ -590,74 +592,77 @@ EL::StatusCode BJetEfficiencyCorrector :: executeEfficiencyCorrection(const xAOD
   // get the scale factors for all jets
   //
   if(m_getScaleFactors)
-    { // loop over available systematics
-      for(const CP::SystematicSet& syst_it : m_systList)
-	{
-	  //  If not nominal input jet collection, dont calculate systematics
-	  if ( !doNominal )
-	    {
-	      if( syst_it.name() != "" )
-		{ // if not nominal btag decision
-		  ANA_MSG_DEBUG("Not running B-tag systematics when doing JES systematics");
-		  continue;
-		}
-	    }
+  { // loop over available systematics
+    for(const CP::SystematicSet& syst_it : m_systList)
+    {
+      //  If not nominal input jet collection, dont calculate systematics
+      if ( !doNominal )
+      {
+        if( syst_it.name() != "" )
+        { // if not nominal btag decision
+          ANA_MSG_DEBUG("Not running B-tag systematics when doing JES systematics");
+          continue;
+        }
+      }
 
-	  // configure tool with syst variation
-	  if (m_BJetEffSFTool_handle->applySystematicVariation(syst_it) != EL::StatusCode::SUCCESS)
-	    {
-	      ANA_MSG_ERROR( "Failed to configure BJetEfficiencyCorrections for systematic " << syst_it.name());
-	      return EL::StatusCode::FAILURE;
-	    }
-	  ANA_MSG_DEBUG("Successfully configured BJetEfficiencyCorrections for systematic: " << syst_it.name());
+      // configure tool with syst variation
+      if (m_BJetEffSFTool_handle->applySystematicVariation(syst_it) != EL::StatusCode::SUCCESS)
+      {
+        ANA_MSG_ERROR( "Failed to configure BJetEfficiencyCorrections for systematic " << syst_it.name());
+        return EL::StatusCode::FAILURE;
+      }
+      ANA_MSG_DEBUG("Successfully configured BJetEfficiencyCorrections for systematic: " << syst_it.name());
 
-          for( const xAOD::Jet* jet_itr : *(inJets))
-	    {
-              if(abs(jet_itr->eta()) > 2.5){
-                if(!dec_sfBTag.isAvailable( *jet_itr ))
-	                dec_sfBTag     ( *jet_itr ) = std::vector<float>({1.});
-                continue;
-              }
-              if(m_setMapIndex){ // select an efficiency map for use in MC/MC and inefficiency scale factors, based on user specified selection of efficiency maps
-                auto FlavLabel = getFlavorLabel(*jet_itr);
-                auto DSID      = eventInfo->mcChannelNumber();
-                auto MCindex   = getMCIndex(DSID);
-                ANA_CHECK( m_BJetEffSFTool_handle->setMapIndex(FlavLabel,MCindex));
-              }
-	      // get the scale factor
-	      float SF(-1.0);
-	      CP::CorrectionCode BJetEffCode;
-	      // if passes cut take the efficiency scale factor
-	      // if failed cut take the inefficiency scale factor
-	      // for continuous take efficiency, as inefficiency should not be used
-	      if(m_useContinuous)
-		{
-		  BJetEffCode = m_BJetEffSFTool_handle->getScaleFactor( *jet_itr, SF );
-		}
-	      else
-		{
-		  if( dec_isBTag( *jet_itr ) )
-		    BJetEffCode = m_BJetEffSFTool_handle->getScaleFactor( *jet_itr, SF );
-		  else
-		    BJetEffCode = m_BJetEffSFTool_handle->getInefficiencyScaleFactor( *jet_itr, SF );
-		}
-
-	      if (BJetEffCode == CP::CorrectionCode::Error)
-		{
-		  ANA_MSG_ERROR( "Error in getEfficiencyScaleFactor");
-		  return EL::StatusCode::FAILURE;
-		}
-	      else if (BJetEffCode == CP::CorrectionCode::OutOfValidityRange)
-		{
-		  ANA_MSG_DEBUG( "Jet is out of validity range");
-		}
-
-	      // Save it to the vector
-	      if(                   !dec_sfBTag     .isAvailable( *jet_itr ))
-		dec_sfBTag     ( *jet_itr ) = std::vector<float>();
+      int ijet = 0;
+      for( const xAOD::Jet* jet_itr : *(inJets))
+      {
+        if (tagweights[ijet] == -100)
+          continue;
 
 
-	      dec_sfBTag( *jet_itr ).push_back(SF);
+        if(abs(jet_itr->eta()) > 2.5){
+          if(!dec_sfBTag.isAvailable( *jet_itr ))
+            dec_sfBTag     ( *jet_itr ) = std::vector<float>({1.});
+          continue;
+        }
+        if(m_setMapIndex){ // select an efficiency map for use in MC/MC and inefficiency scale factors, based on user specified selection of efficiency maps
+          auto FlavLabel = getFlavorLabel(*jet_itr);
+          auto DSID      = eventInfo->mcChannelNumber();
+          auto MCindex   = getMCIndex(DSID);
+          ANA_CHECK( m_BJetEffSFTool_handle->setMapIndex(FlavLabel,MCindex));
+        }
+        // get the scale factor
+        float SF(-1.0);
+        CP::CorrectionCode BJetEffCode;
+        // if passes cut take the efficiency scale factor
+        // if failed cut take the inefficiency scale factor
+        // for continuous take efficiency, as inefficiency should not be used
+        if(m_useContinuous)
+        {
+          BJetEffCode = m_BJetEffSFTool_handle->getScaleFactor( *jet_itr, SF );
+        }
+        else
+        {
+          if( dec_isBTag( *jet_itr ) )
+            BJetEffCode = m_BJetEffSFTool_handle->getScaleFactor( *jet_itr, SF );
+          else
+            BJetEffCode = m_BJetEffSFTool_handle->getInefficiencyScaleFactor( *jet_itr, SF );
+        }
+
+        if (BJetEffCode == CP::CorrectionCode::Error)
+        {
+          ANA_MSG_ERROR( "Error in getEfficiencyScaleFactor");
+          return EL::StatusCode::FAILURE;
+        }
+        else if (BJetEffCode == CP::CorrectionCode::OutOfValidityRange)
+        {
+          ANA_MSG_DEBUG( "Jet is out of validity range");
+        }
+
+        // Save it to the vector
+        if(!dec_sfBTag     .isAvailable( *jet_itr ))
+          dec_sfBTag     ( *jet_itr ) = std::vector<float>();
+        dec_sfBTag( *jet_itr ).push_back(SF);
       }
     }
   }
@@ -665,7 +670,7 @@ EL::StatusCode BJetEfficiencyCorrector :: executeEfficiencyCorrection(const xAOD
     {
       for( const xAOD::Jet* jet_itr : *(inJets))
 	{
-	  if(                   !dec_sfBTag     .isAvailable( *jet_itr ))
+	  if( !dec_sfBTag     .isAvailable( *jet_itr ))
 	    dec_sfBTag     ( *jet_itr ) = std::vector<float>({1.});
 	}
     }
