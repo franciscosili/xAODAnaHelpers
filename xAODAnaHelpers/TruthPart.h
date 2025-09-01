@@ -13,7 +13,7 @@ namespace xAH {
       //virtual ~TruthPart();
       int pdgId;
       int status;
-      int barcode;
+      int uid;
 
       // type
       bool is_higgs;
@@ -27,13 +27,13 @@ namespace xAH {
       // Parents
       int nParents;
       std::vector<int> parent_pdgId;
-      std::vector<int> parent_barcode;
+      std::vector<int> parent_uid;
       std::vector<int> parent_status;
 
       // Children
       int nChildren;
       std::vector<int> child_pdgId;
-      std::vector<int> child_barcode;
+      std::vector<int> child_uid;
       std::vector<int> child_status;
 
       // Dressed

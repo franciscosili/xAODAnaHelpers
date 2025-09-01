@@ -75,11 +75,11 @@ void VertexContainer::FillVertices( const xAOD::VertexContainer* vertices){
 
 void VertexContainer::FillTruthVertices( const xAOD::TruthVertexContainer* truthVertices){
   if(m_detailStr == "primary"){ // hard-scatter vertex only
-    int hsBarcode = -999;
+    int hsUid = -999; // previously barcode instead of uid
     const xAOD::TruthVertex* hsTruthVertex(nullptr);
     for ( auto *truthVertex : *truthVertices ) {
-      if ( truthVertex->barcode()<0 && truthVertex->barcode()>hsBarcode ) {
-        hsBarcode = truthVertex->barcode();
+      if ( truthVertex->uid()<0 && truthVertex->uid()>hsUid ) { // previously barcode instead of uid
+        hsUid = truthVertex->uid(); // previously barcode instead of uid
         hsTruthVertex = truthVertex;
       }
     }

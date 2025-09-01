@@ -14,7 +14,7 @@ TruthContainer::TruthContainer(const std::string& name, const std::string& detai
   m_pdgId   = new std::vector<int>();
   if(!m_infoSwitch.m_pdgIdOnly){
     m_status  = new std::vector<int>();
-    m_barcode = new std::vector<int>();
+    m_uid = new std::vector<int>(); //previously barcode
   }
 
   if(m_infoSwitch.m_type){
@@ -31,14 +31,14 @@ TruthContainer::TruthContainer(const std::string& name, const std::string& detai
   if(m_infoSwitch.m_parents){
     m_nParents        = new std::vector<int>();
     m_parent_pdgId    = new std::vector< std::vector<int> >();
-    m_parent_barcode  = new std::vector< std::vector<int> >();
+    m_parent_uid  = new std::vector< std::vector<int> >(); //previously barcode
     m_parent_status   = new std::vector< std::vector<int> >();
   }
 
   if(m_infoSwitch.m_children){
     m_nChildren      = new std::vector<int>();
     m_child_pdgId    = new std::vector< std::vector<int> >();
-    m_child_barcode  = new std::vector< std::vector<int> >();
+    m_child_uid  = new std::vector< std::vector<int> >(); //previously barcode
     m_child_status   = new std::vector< std::vector<int> >();
   }
 
@@ -66,7 +66,7 @@ TruthContainer::~TruthContainer()
   delete m_pdgId;
   if(!m_infoSwitch.m_pdgIdOnly){
     delete m_status;
-    delete m_barcode;
+    delete m_uid; //previously barcode
   }
 
 
@@ -84,14 +84,14 @@ TruthContainer::~TruthContainer()
   if(m_infoSwitch.m_parents){
     delete m_nParents;
     delete m_parent_pdgId;
-    delete m_parent_barcode;
+    delete m_parent_uid; //previously barcode
     delete m_parent_status;
   }
 
   if(m_infoSwitch.m_children){
     delete m_nChildren;
     delete m_child_pdgId;
-    delete m_child_barcode;
+    delete m_child_uid; //previously barcode
     delete m_child_status;
   }
 
@@ -121,7 +121,7 @@ void TruthContainer::setTree(TTree *tree)
   connectBranch<int>(tree,"pdgId",                      &m_pdgId);
   if(!m_infoSwitch.m_pdgIdOnly){
     connectBranch<int>(tree,"status",                     &m_status);
-    connectBranch<int>(tree,"barcode",                    &m_barcode);
+    connectBranch<int>(tree,"uid",                    &m_uid); //previously barcode
   }
 
   if(m_infoSwitch.m_type){
@@ -138,14 +138,14 @@ void TruthContainer::setTree(TTree *tree)
   if(m_infoSwitch.m_parents){
     connectBranch<int>(tree,"nParents",   &m_nParents);
     connectBranch<std::vector<int> >(tree,"parent_pdgId",   &m_parent_pdgId);
-    connectBranch<std::vector<int> >(tree,"parent_barcode", &m_parent_barcode);
+    connectBranch<std::vector<int> >(tree,"parent_uid", &m_parent_uid); //previously barcode
     connectBranch<std::vector<int> >(tree,"parent_status",  &m_parent_status);
   }
 
   if(m_infoSwitch.m_children){
     connectBranch<int>         (tree,"nChildren",     &m_nChildren);
     connectBranch<std::vector<int> >(tree,"child_pdgId",   &m_child_pdgId);
-    connectBranch<std::vector<int> >(tree,"child_barcode", &m_child_barcode);
+    connectBranch<std::vector<int> >(tree,"child_uid", &m_child_uid); //previously barcode
     connectBranch<std::vector<int> >(tree,"child_status",  &m_child_status);
   }
 
@@ -174,7 +174,7 @@ void TruthContainer::updateParticle(uint idx, TruthPart& truth)
   truth.pdgId = m_pdgId->at(idx);
   if(!m_infoSwitch.m_pdgIdOnly){
     truth.status  = m_status->at(idx);
-    truth.barcode = m_barcode->at(idx);
+    truth.uid = m_uid->at(idx); //previously barcode
   }
 
 
@@ -193,14 +193,14 @@ void TruthContainer::updateParticle(uint idx, TruthPart& truth)
   if(m_infoSwitch.m_parents){
     truth.nParents       = m_nParents->at(idx);
     truth.parent_pdgId   = m_parent_pdgId->at(idx);
-    truth.parent_barcode = m_parent_barcode->at(idx);
+    truth.parent_uid = m_parent_uid->at(idx); //previously barcode
     truth.parent_status  = m_parent_status ->at(idx);
   }
 
   if(m_infoSwitch.m_children){
     truth.nChildren     = m_nChildren->at(idx);
     truth.child_pdgId   = m_child_pdgId->at(idx);
-    truth.child_barcode = m_child_barcode->at(idx);
+    truth.child_uid = m_child_uid->at(idx); //previously barcode
     truth.child_status  = m_child_status ->at(idx);
   }
 
@@ -232,7 +232,7 @@ void TruthContainer::setBranches(TTree *tree)
   setBranch<int>(tree,"pdgId",                      m_pdgId              );
   if(!m_infoSwitch.m_pdgIdOnly){
     setBranch<int>(tree,"status",                     m_status             );
-    setBranch<int>(tree,"barcode",                    m_barcode             );
+    setBranch<int>(tree,"uid",                    m_uid             ); //previously barcode
   }
 
   if(m_infoSwitch.m_type){
@@ -250,14 +250,14 @@ void TruthContainer::setBranches(TTree *tree)
   if(m_infoSwitch.m_parents){
     setBranch<int>         (tree,"nParents",                      m_nParents              );
     setBranch<std::vector<int> >(tree,"parent_pdgId",                  m_parent_pdgId          );
-    setBranch<std::vector<int> >(tree,"parent_barcode",                m_parent_barcode        );
+    setBranch<std::vector<int> >(tree,"parent_uid",                m_parent_uid        ); //previously barcode
     setBranch<std::vector<int> >(tree,"parent_status",                 m_parent_status         );
   }
 
   if(m_infoSwitch.m_children){
     setBranch<int>         (tree,"nChildren",                    m_nChildren            );
     setBranch<std::vector<int> >(tree,"child_pdgId",                  m_child_pdgId          );
-    setBranch<std::vector<int> >(tree,"child_barcode",                m_child_barcode        );
+    setBranch<std::vector<int> >(tree,"child_uid",                m_child_uid        ); //previously barcode
     setBranch<std::vector<int> >(tree,"child_status",                 m_child_status         );
   }
 
@@ -288,7 +288,7 @@ void TruthContainer::clear()
   m_pdgId ->clear();
   if(!m_infoSwitch.m_pdgIdOnly){
     m_status->clear();
-    m_barcode->clear();
+    m_uid->clear(); //previously barcode
   }
 
   if(m_infoSwitch.m_type){
@@ -305,14 +305,14 @@ void TruthContainer::clear()
   if(m_infoSwitch.m_parents){
     m_nParents->clear();
     m_parent_pdgId->clear();
-    m_parent_barcode->clear();
+    m_parent_uid->clear(); //previously barcode
     m_parent_status->clear();
   }
 
   if(m_infoSwitch.m_children){
     m_nChildren->clear();
     m_child_pdgId->clear();
-    m_child_barcode->clear();
+    m_child_uid->clear(); //previously barcode
     m_child_status->clear();
   }
 
@@ -348,7 +348,7 @@ void TruthContainer::FillTruth( const xAOD::IParticle* particle ){
   m_pdgId  ->push_back( truth->pdgId() );
   if(!m_infoSwitch.m_pdgIdOnly){
     m_status ->push_back( truth->status() );
-    m_barcode->push_back( truth->barcode() );
+    m_uid->push_back( truth->uid() ); //previously barcode
   }
   if(m_debug)   std::cout << "Filled status " << std::endl;
 
@@ -380,17 +380,17 @@ void TruthContainer::FillTruth( const xAOD::IParticle* particle ){
     m_nParents->push_back(nParents);
 
     m_parent_pdgId  ->push_back(std::vector<int>());
-    m_parent_barcode->push_back(std::vector<int>());
+    m_parent_uid->push_back(std::vector<int>()); //previously barcode
     m_parent_status ->push_back(std::vector<int>());
     for(int iparent = 0; iparent < nParents; ++iparent){
       const xAOD::TruthParticle* parent = truth->parent(iparent);
       if(parent){
 	m_parent_pdgId  ->back().push_back(parent->pdgId());
-	m_parent_barcode->back().push_back(parent->barcode());
+	m_parent_uid->back().push_back(parent->uid()); //previously barcode
 	m_parent_status ->back().push_back(parent->status());
       }else{
 	m_parent_pdgId  ->back().push_back(-99);
-	m_parent_barcode->back().push_back(-99);
+	m_parent_uid->back().push_back(-99); //previously barcode
 	m_parent_status ->back().push_back(-99);
       }
     }
@@ -402,17 +402,17 @@ void TruthContainer::FillTruth( const xAOD::IParticle* particle ){
     m_nChildren->push_back(nChildren);
 
     m_child_pdgId  ->push_back(std::vector<int>());
-    m_child_barcode->push_back(std::vector<int>());
+    m_child_uid->push_back(std::vector<int>()); //previously barcode
     m_child_status ->push_back(std::vector<int>());
     for(int ichild = 0; ichild < nChildren; ++ichild){
       const xAOD::TruthParticle* child = truth->child(ichild);
       if(child){
 	m_child_pdgId  ->back().push_back(child->pdgId());
-	m_child_barcode->back().push_back(child->barcode());
+	m_child_uid->back().push_back(child->uid()); //previously barcode
 	m_child_status ->back().push_back(child->status());
       }else{
 	m_child_pdgId  ->back().push_back(-99);
-	m_child_barcode->back().push_back(-99);
+	m_child_uid->back().push_back(-99); //previously barcode
 	m_child_status ->back().push_back(-99);
       }
     }
